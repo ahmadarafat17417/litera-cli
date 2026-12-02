@@ -11,6 +11,15 @@ def register():
         print("Error: Username dan password tidak boleh kosong!")
         return
 
+    conn = get_connection()
+    cursor = conn.cursor()
+    cursor.execute("SELECT id FROM users WHERE username = ?", (username,))
+    if cursor.fetchone():
+        print(f"\nError: Username '{username}' sudah digunakan! Silakan pilih username lain.")
+        conn.close()
+        return
+    conn.close()
+
     print("Pilih Peran (Role):")
     print("1. Pembaca")
     print("2. Penulis")
