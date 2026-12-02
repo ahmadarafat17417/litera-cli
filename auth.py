@@ -6,9 +6,15 @@ def register():
     print("\n--- REGISTER AKUN BARU ---")
     username = input("Masukkan Username: ").strip()
     password = input("Masukkan Password: ").strip()
+    
+    konfirmasi_password = input("Konfirmasi Password: ").strip()
 
     if not username or not password:
         print("Error: Username dan password tidak boleh kosong!")
+        return
+    
+    if password != konfirmasi_password:
+        print("Error: Konfirmasi password tidak cocok! Registrasi dibatalkan.")
         return
 
     conn = get_connection()
@@ -161,6 +167,11 @@ def edit_profil(user_id, username_lama, password_lama):
         username_baru = username_lama
     if not password_baru:
         password_baru = password_lama
+    else:
+        konfirmasi_baru = input("Konfirmasi Password baru: ").strip()
+        if password_baru != konfirmasi_baru:
+            print("\nError: Konfirmasi password baru tidak cocok! Perubahan dibatalkan.")
+            return
 
     conn = get_connection()
     cursor = conn.cursor()
