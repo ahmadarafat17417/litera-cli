@@ -85,11 +85,11 @@ def menu_setelah_login():
             elif pilihan == '2':
                 penulis.lihat_buku_saya(current_user['id'])
             elif pilihan == '3':
-                penulis.edit_buku(current_user['id'])
+                current_user['username'] = auth.lihat_profil(current_user['id'])
             elif pilihan == '4':
                 penulis.hapus_buku(current_user['id'])
             elif pilihan == '5':
-                auth.lihat_profil(current_user['id'])
+                current_user['username'] = auth.lihat_profil(current_user['id'])
             elif pilihan == '6':
                 current_user = None
                 print("\nBerhasil logout!")

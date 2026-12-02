@@ -149,7 +149,7 @@ def lihat_profil(user_id):
         if pilihan == '1':
             edit_profil(user_id, user['username'], user['password'])
         elif pilihan == '2':
-            break
+            return user['username']  # <-- Ubah 'break' menjadi return username terbaru
         else:
             print("\nPilihan tidak valid!")
 
