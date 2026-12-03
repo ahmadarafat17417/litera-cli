@@ -54,3 +54,72 @@ def _pilih_kategori(cursor, id_default=None):
             return int(masukan)
 
         print("Error: ID kategori tidak valid, coba lagi.")
+
+def _pilih_buku_milik_sendiri(cursor, user_id, aksi):
+    # tampilkan buku punya penulis, terus minta ID yang mau dipilih
+    # yang bisa dipilih cuma buku miliknya sendiri
+    # return None kalau batal atau ga ada bukunya
+    daftar = _ambil_buku_penulis(cursor, user_id)
+
+    if not daftar:
+        print("\nAnda belum memiliki buku. Silakan tambah buku terlebih dahulu.")
+        return None
+
+    print(f"\n--- PILIH BUKU YANG AKAN {aksi.upper()} ---")
+    _tampilkan_daftar_ringkas(daftar)
+
+    masukan = input("Masukkan ID buku (0 untuk batal): ").strip()
+
+    if masukan == '0':
+        print("Dibatalkan.")
+        return None
+
+    if not masukan.isdigit():
+        print("Error: ID buku harus berupa angka!")
+        return None
+
+    for b in daftar:
+        if b['id'] == int(masukan):
+            return b
+
+    print("Error: Buku tidak ditemukan atau bukan milik Anda!")
+    return None
+
+# ---------- fitur penulis ----------
+
+def tambah_buku(user_id):
+    print("\n--- TAMBAH BUKU BARU ---")
+
+    judul = input("Judul buku: ").strip()
+    if not judul:
+        print("Error: Judul tidak boleh kosong!")
+        return
+
+    conn = get_connection()
+    cursor = conn.cursor()
+
+    try:
+        # jangan sampai ada judul kembar di penulis yang sama
+        cursor.execute(
+            "SELECT 1 FROM books WHERE id_penulis = ? AND LOWER(judul) = LOWER(?)",
+            (user_id, judul)
+        )
+        if cursor.fetchone():
+            print(f"Error: Anda sudah memiliki buku berjudul '{judul}'.")
+            return
+
+        id_kategori = _pilih_kategori(cursor)
+        if id_kategori is None:
+            return
+
+        sinopsis = input("Sinopsis: ").strip()
+
+        cursor.execute(
+            "INSERT INTO books (judul, id_kategori, sinopsis, id_penulis) VALUES (?, ?, ?, ?)",
+            (judul, id_kategori, sinopsis, user_id)
+        )
+        conn.commit()
+        print(f"\nBerhasil! Buku '{judul}' telah ditambahkan.")
+    finally:
+        conn.close()
+
