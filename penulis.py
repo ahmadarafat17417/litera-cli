@@ -123,3 +123,32 @@ def tambah_buku(user_id):
     finally:
         conn.close()
 
+def lihat_buku_saya(user_id):
+    conn = get_connection()
+    cursor = conn.cursor()
+    daftar = _ambil_buku_penulis(cursor, user_id)
+    conn.close()
+
+    print("\n=================================")
+    print("          BUKU SAYA              ")
+    print("=================================")
+
+    if not daftar:
+        print("Anda belum memiliki buku.")
+        return
+
+    for b in daftar:
+        # rating bisa kosong kalau belum ada yang ngereview
+        if b['rata_rating'] is not None:
+            rating = f"{b['rata_rating']:.1f} / 5.0"
+        else:
+            rating = "Belum ada rating"
+
+        print(f"[{b['id']}] {b['judul']}")
+        print(f"    Kategori : {b['nama_kategori']}")
+        print(f"    Sinopsis : {b['sinopsis'] or '-'}")
+        print(f"    Rating   : {rating}")
+        print(f"    Dicatat  : {b['jumlah_diary']}x di diary pembaca")
+        print("---------------------------------")
+
+    print(f"Total: {len(daftar)} buku")
