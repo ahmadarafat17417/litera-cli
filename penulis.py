@@ -19,10 +19,12 @@ def _ambil_buku_penulis(cursor, user_id):
     ''', (user_id,))
     return cursor.fetchall()
 
+
 def _tampilkan_daftar_ringkas(daftar_buku):
     # list singkat buat menu edit dan hapus
     for b in daftar_buku:
         print(f"  [{b['id']}] {b['judul']}  ({b['nama_kategori']})")
+
 
 def _pilih_kategori(cursor, id_default=None):
     # tampilkan kategori terus suruh pilih satu
@@ -54,6 +56,7 @@ def _pilih_kategori(cursor, id_default=None):
             return int(masukan)
 
         print("Error: ID kategori tidak valid, coba lagi.")
+
 
 def _pilih_buku_milik_sendiri(cursor, user_id, aksi):
     # tampilkan buku punya penulis, terus minta ID yang mau dipilih
@@ -123,6 +126,7 @@ def tambah_buku(user_id):
     finally:
         conn.close()
 
+
 def lihat_buku_saya(user_id):
     conn = get_connection()
     cursor = conn.cursor()
@@ -152,3 +156,50 @@ def lihat_buku_saya(user_id):
         print("---------------------------------")
 
     print(f"Total: {len(daftar)} buku")
+    
+
+def edit_buku(user_id):
+    conn = get_connection()
+    cursor = conn.cursor()
+
+    try:
+        buku = _pilih_buku_milik_sendiri(cursor, user_id, "diedit")
+        if buku is None:
+            return
+
+        print(f"\n--- EDIT BUKU: {buku['judul']} ---")
+        print("(Tekan Enter langsung jika tidak ingin mengubah data tersebut)")
+
+        judul_baru = input(f"Judul baru [{buku['judul']}]: ").strip()
+        if not judul_baru:
+            judul_baru = buku['judul']
+
+        # cek juga biar ga bentrok sama judul buku lain miliknya
+        cursor.execute(
+            "SELECT 1 FROM books WHERE id_penulis = ? AND LOWER(judul) = LOWER(?) AND id != ?",
+            (user_id, judul_baru, buku['id'])
+        )
+        if cursor.fetchone():
+            print(f"Error: Anda sudah memiliki buku lain berjudul '{judul_baru}'.")
+            return
+
+        print(f"\nKategori saat ini: {buku['nama_kategori']}")
+        id_kategori_baru = _pilih_kategori(cursor, id_default=buku['id_kategori'])
+        if id_kategori_baru is None:
+            return
+
+        sinopsis_lama = buku['sinopsis'] or ''
+        sinopsis_baru = input(f"Sinopsis baru [{sinopsis_lama[:40]}...]: ").strip()
+        if not sinopsis_baru:
+            sinopsis_baru = sinopsis_lama
+
+        cursor.execute(
+            """UPDATE books
+               SET judul = ?, id_kategori = ?, sinopsis = ?
+               WHERE id = ? AND id_penulis = ?""",
+            (judul_baru, id_kategori_baru, sinopsis_baru, buku['id'], user_id)
+        )
+        conn.commit()
+        print("\nBuku berhasil diperbarui!")
+    finally:
+        conn.close()
