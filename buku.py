@@ -27,3 +27,25 @@ def tambah_diary_buku(user_id, id_buku):
     )
     conn.commit()
     print("Buku berhasil ditambahkan ke diary.")
+
+def hapus_diary_buku(user_id, id_buku):
+    conn = get_connection()
+    cursor = conn.cursor()
+
+    # Cek apakah buku ada di diary
+    cursor.execute(
+        "SELECT * FROM diary WHERE user_id = ? AND id_buku = ?",
+        (user_id, id_buku)
+    )
+    existing_entry = cursor.fetchone()
+
+    if not existing_entry:
+        print("Buku ini tidak ditemukan di diary Anda.")
+        return
+
+    cursor.execute(
+        "DELETE FROM diary WHERE user_id = ? AND id_buku = ?",
+        (user_id, id_buku)
+    )
+    conn.commit()
+    print("Buku berhasil dihapus dari diary.")
