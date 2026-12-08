@@ -203,3 +203,34 @@ def edit_buku(user_id):
         print("\nBuku berhasil diperbarui!")
     finally:
         conn.close()
+        
+
+def hapus_buku(user_id):
+    conn = get_connection()
+    cursor = conn.cursor()
+
+    try:
+        buku = _pilih_buku_milik_sendiri(cursor, user_id, "dihapus")
+        if buku is None:
+            return
+
+        print(f"\nAnda akan menghapus buku '{buku['judul']}'.")
+        if buku['jumlah_diary'] > 0:
+            print(f"PERINGATAN: {buku['jumlah_diary']} catatan diary/ulasan pembaca "
+                  f"untuk buku ini juga akan ikut terhapus!")
+
+        konfirmasi = input("Ketik 'ya' untuk konfirmasi: ").strip().lower()
+        if konfirmasi != 'ya':
+            print("Penghapusan dibatalkan.")
+            return
+
+        # diary-nya dihapus dulu, kalau nggak nanti ada data yang nyangkut ke buku yang udah ga ada
+        cursor.execute("DELETE FROM diaries WHERE id_buku = ?", (buku['id'],))
+        cursor.execute(
+            "DELETE FROM books WHERE id = ? AND id_penulis = ?",
+            (buku['id'], user_id)
+        )
+        conn.commit()
+        print(f"\nBuku '{buku['judul']}' berhasil dihapus.")
+    finally:
+        conn.close()
