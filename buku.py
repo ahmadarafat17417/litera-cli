@@ -49,3 +49,25 @@ def hapus_diary_buku(user_id, id_buku):
     )
     conn.commit()
     print("Buku berhasil dihapus dari diary.")
+
+def tampilkan_diary_buku(user_id):
+    conn = get_connection()
+    cursor = conn.cursor()
+
+    cursor.execute(
+        "SELECT * FROM diary WHERE user_id = ?",
+        (user_id,)
+    )
+    diary_entries = cursor.fetchall()
+
+    if not diary_entries:
+        print("Diary Anda kosong.")
+        return
+
+    print("Diary Buku Anda:")
+    for entry in diary_entries:
+        id_buku = entry[1]
+        tanggal_baca = entry[2]
+        status_baca = entry[3]
+        rating = entry[4]
+        print(f"ID Buku: {id_buku}, Tanggal Baca: {tanggal_baca}, Status: {status_baca}, Rating: {rating}")
