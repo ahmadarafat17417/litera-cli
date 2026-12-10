@@ -215,3 +215,4 @@ def lihat_diary(user_id):
             return
         else:
             print("\nPilihan tidak valid!")
+

@@ -1,7 +1,6 @@
 import diary
 from database import get_connection
 
-
 def _tampilkan_daftar_buku(buku):
     print("\n{:<5} {:<30} {:<20} {}".format(
         "ID", "Judul", "Kategori", "Penulis"
