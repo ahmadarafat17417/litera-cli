@@ -216,31 +216,3 @@ def lihat_diary(user_id):
         else:
             print("\nPilihan tidak valid!")
 
-def lihat_diary_singkat(user_id):
-    """Menampilkan riwayat diary milik pengguna secara singkat."""
-    conn = get_connection()
-    try:
-        diaries = conn.execute(
-            """SELECT diaries.id, books.judul, diaries.tanggal_baca,
-                      diaries.status_read, diaries.rating
-               FROM diaries
-               JOIN books ON diaries.id_buku = books.id
-               WHERE diaries.id_user = ?
-               ORDER BY diaries.tanggal_baca DESC, diaries.id DESC""",
-            (user_id,)
-        ).fetchall()
-    finally:
-        conn.close()
-
-    print("\n{:<5} {:<25} {:<12} {:<12} {:<8}".format(
-        "ID", "Judul Buku", "Tanggal", "Status", "Rating"
-    ))
-    print("-" * 80)
-    if not diaries:
-        print("Belum ada riwayat bacaan.")
-    for catatan in diaries:
-        print("{:<5} {:<25} {:<12} {:<12} {:<8}".format(
-            catatan["id"], catatan["judul"], catatan["tanggal_baca"],
-            catatan["status_read"],
-            catatan["rating"] if catatan["rating"] is not None else "-"
-        ))
