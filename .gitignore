@@ -1,0 +1,12 @@
+# Byte-compiled / Python cache
+__pycache__/
+*.py[cod]
+
+# Database lokal SQLite
+*.db
+*.sqlite3
+
+# Virtual environment & editor
+.venv/
+venv/
+.vscode/
