@@ -12,12 +12,14 @@ def init_db():
     cursor = conn.cursor()
 
     # 1. Tabel Users (Pembaca, Penulis, Admin)
+    # 1. Tabel Users (Pembaca, Penulis, Admin)
     cursor.execute('''
         CREATE TABLE IF NOT EXISTS users (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             username TEXT UNIQUE NOT NULL,
             password TEXT NOT NULL,
-            role TEXT NOT NULL  -- 'Pembaca', 'Penulis', atau 'Admin'
+            role TEXT NOT NULL,  -- 'Pembaca', 'Penulis', atau 'Admin'
+            bio TEXT             -- Tambahan kolom bio (opsional)
         )
     ''')
 
@@ -87,13 +89,13 @@ def seed_dummy(cursor):
 
     # 1. Tambah Akun Dummy (Selain 'admin' yang sudah dibuat di init_db)
     users_dummy = [
-        ('tere_liye', '123', 'Penulis'),      # ID = 2
-        ('andrea_hirata', '123', 'Penulis'),  # ID = 3
-        ('username', 'password', 'Pembaca'),     # ID = 4
-        ('ahmad', '123', 'Pembaca')     # ID = 5
+        ('tere_liye', '123', 'Penulis', 'Penulis serial Bumi dan Pulang.'),
+        ('andrea_hirata', '123', 'Penulis', 'Penulis tetralogi Laskar Pelangi.'),
+        ('username', 'password', 'Pembaca', 'Suka membaca novel fiksi di waktu luang.'),
+        ('ahmad', '123', 'Pembaca', None)
     ]
     cursor.executemany(
-        "INSERT OR IGNORE INTO users (username, password, role) VALUES (?, ?, ?)",
+        "INSERT OR IGNORE INTO users (username, password, role, bio) VALUES (?, ?, ?, ?)",
         users_dummy
     )
 

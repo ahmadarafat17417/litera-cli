@@ -38,14 +38,16 @@ def register():
     else:
         print("Error: Pilihan peran tidak valid! Registrasi dibatalkan.")
         return
+    
+    bio = input("Bio singkat (opsional, Enter untuk melewati): ").strip() or None
 
     conn = get_connection()
     cursor = conn.cursor()
 
     try:
         cursor.execute(
-            "INSERT INTO users (username, password, role) VALUES (?, ?, ?)",
-            (username, password, role)
+            "INSERT INTO users (username, password, role, bio) VALUES (?, ?, ?, ?)",
+            (username, password, role, bio)
         )
         conn.commit()
         print(f"\nBerhasil! Akun '{username}' sebagai {role} telah terdaftar. Silakan login.")
@@ -101,6 +103,7 @@ def lihat_profil(user_id):
         print("=================================")
         print(f"Username : {user['username']}")
         print(f"Role     : {user['role']}")
+        print(f"Bio      : {user['bio'] or '-'}")
 
         # Tampilkan statistik ala Letterboxd jika role adalah Pembaca
         if user['role'] == 'Pembaca':
@@ -154,15 +157,17 @@ def lihat_profil(user_id):
             print("\nPilihan tidak valid!")
 
 
-def edit_profil(user_id, username_lama, password_lama):
-    """Fungsi pembantu untuk mengubah username atau password pengguna"""
+def edit_profil(user_id, username_lama, password_lama, bio_lama):
+    """Fungsi pembantu untuk mengubah username, password, atau bio pengguna"""
     print("\n--- EDIT PROFIL ---")
     print("(Tekan Enter langsung jika tidak ingin mengubah data tersebut)")
     
     username_baru = input(f"Username baru [{username_lama}]: ").strip()
     password_baru = input("Password baru [****]: ").strip()
+    
+    bio_tampil = bio_lama or "-"
+    bio_input = input(f"Bio baru [{bio_tampil}] (ketik '-' untuk menghapus): ").strip()
 
-    # Jika kosong (user menekan Enter), tetap gunakan data yang lama
     if not username_baru:
         username_baru = username_lama
     if not password_baru:
@@ -173,13 +178,20 @@ def edit_profil(user_id, username_lama, password_lama):
             print("\nError: Konfirmasi password baru tidak cocok! Perubahan dibatalkan.")
             return
 
+    if bio_input == "-":
+        bio_baru = None
+    elif bio_input:
+        bio_baru = bio_input
+    else:
+        bio_baru = bio_lama
+
     conn = get_connection()
     cursor = conn.cursor()
 
     try:
         cursor.execute(
-            "UPDATE users SET username = ?, password = ? WHERE id = ?",
-            (username_baru, password_baru, user_id)
+            "UPDATE users SET username = ?, password = ?, bio = ? WHERE id = ?",
+            (username_baru, password_baru, bio_baru, user_id)
         )
         conn.commit()
         print("\nProfil berhasil diperbarui!")
