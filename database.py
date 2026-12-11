@@ -4,6 +4,7 @@ def get_connection():
     """Membuat koneksi ke database SQLite"""
     conn = sqlite3.connect('database.db')
     conn.row_factory = sqlite3.Row
+    conn.execute("PRAGMA foreign_keys = ON")
     return conn
 
 def init_db():
@@ -11,7 +12,6 @@ def init_db():
     conn = get_connection()
     cursor = conn.cursor()
 
-    # 1. Tabel Users (Pembaca, Penulis, Admin)
     # 1. Tabel Users (Pembaca, Penulis, Admin)
     cursor.execute('''
         CREATE TABLE IF NOT EXISTS users (

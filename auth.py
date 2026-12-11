@@ -150,9 +150,9 @@ def lihat_profil(user_id):
         pilihan = input("Pilih menu (1-2): ").strip()
 
         if pilihan == '1':
-            edit_profil(user_id, user['username'], user['password'])
+            edit_profil(user_id, user['username'], user['password'], user['bio'])
         elif pilihan == '2':
-            return user['username']  # <-- Ubah 'break' menjadi return username terbaru
+            return user['username'] 
         else:
             print("\nPilihan tidak valid!")
 
