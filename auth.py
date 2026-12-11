@@ -143,7 +143,7 @@ def lihat_profil(user_id):
         conn.close()
 
         print("=================================")
-        print("1. Edit Username / Password")
+        print("1. Edit Username / Password / Bio")
         print("2. Kembali ke Menu Utama")
         print("=================================")
 

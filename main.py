@@ -83,9 +83,9 @@ def menu_setelah_login():
             if pilihan == '1':
                 penulis.tambah_buku(current_user['id'])
             elif pilihan == '2':
-                diary.lihat_diary(current_user['id'])
+                penulis.lihat_buku_saya(current_user['id'])
             elif pilihan == '3':
-                current_user['username'] = auth.lihat_profil(current_user['id'])
+                penulis.edit_buku(current_user['id'])
             elif pilihan == '4':
                 penulis.hapus_buku(current_user['id'])
             elif pilihan == '5':
@@ -112,7 +112,7 @@ def menu_setelah_login():
             elif pilihan == '2':
                 diary.lihat_diary(current_user['id'])
             elif pilihan == '3':
-                auth.lihat_profil(current_user['id'])
+                current_user['username'] = auth.lihat_profil(current_user['id'])
             elif pilihan == '4':
                 current_user = None
                 print("\nBerhasil logout!")
