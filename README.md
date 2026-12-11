@@ -84,4 +84,5 @@ Basis data Litera terdiri dari **4 tabel utama** yang saling berelasi dengan int
 
 * **Ahmad** — *Auth, Profil, Database Seeder, & Integrasi Sistem*
 * **Fauzan** — *Katalog Buku (Discover) & Manajemen Reading Diary*
-* **Ardhan** — *Workspace Penulis & Panel Manajemen Admin*
+* **Ardhan** — *Workspace Penulis*
+* **Radith** — *Panel Manajemen Admin*
