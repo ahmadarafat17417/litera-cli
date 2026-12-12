@@ -83,6 +83,6 @@ Basis data Litera terdiri dari **4 tabel utama** yang saling berelasi dengan int
 ## 👥 Tim Pengembang — Kelompok 7
 
 * **Ahmad** — *Auth, Profil, Database Seeder, & Integrasi Sistem*
-* **Fauzan** — *Katalog Buku (Discover) & Manajemen Reading Diary*
-* **Ardhan** — *Workspace Penulis*
+* **Ardhan** — *Katalog Buku (Discover) & Manajemen Reading Diary*
+* **Fauzan** — *Workspace Penulis*
 * **Radith** — *Panel Manajemen Admin*
