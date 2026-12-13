@@ -163,20 +163,31 @@ def edit_profil(user_id, username_lama, password_lama, bio_lama):
     print("(Tekan Enter langsung jika tidak ingin mengubah data tersebut)")
     
     username_baru = input(f"Username baru [{username_lama}]: ").strip()
-    password_baru = input("Password baru [****]: ").strip()
-    
-    bio_tampil = bio_lama or "-"
-    bio_input = input(f"Bio baru [{bio_tampil}] (ketik '-' untuk menghapus): ").strip()
-
     if not username_baru:
         username_baru = username_lama
-    if not password_baru:
-        password_baru = password_lama
-    else:
+
+    # Verifikasi password lama tepat sebelum mengetik password baru
+    ubah_pass = input("Ingin mengubah password? (y/n): ").strip().lower()
+    if ubah_pass == 'y':
+        verifikasi_lama = input("Masukkan Password lama: ").strip()
+        if verifikasi_lama != password_lama:
+            print("\nError: Password lama salah! Perubahan profil dibatalkan.")
+            return
+
+        password_baru = input("Password baru: ").strip()
+        if not password_baru:
+            print("\nError: Password baru tidak boleh kosong! Perubahan dibatalkan.")
+            return
+
         konfirmasi_baru = input("Konfirmasi Password baru: ").strip()
         if password_baru != konfirmasi_baru:
             print("\nError: Konfirmasi password baru tidak cocok! Perubahan dibatalkan.")
             return
+    else:
+        password_baru = password_lama
+
+    bio_tampil = bio_lama or "-"
+    bio_input = input(f"Bio baru [{bio_tampil}] (ketik '-' untuk menghapus): ").strip()
 
     if bio_input == "-":
         bio_baru = None

@@ -50,18 +50,21 @@ def menu_setelah_login():
             print("1. Manajemen User")
             print("2. Manajemen Buku")
             print("3. Manajemen Kategori")
-            print("4. Logout")
+            print("4. Lihat Profil Saya")
+            print("5. Logout")
             print("=================================")
             
-            pilihan = input("Pilih menu (1-4): ").strip()
+            pilihan = input("Pilih menu (1-5): ").strip()
             
             if pilihan == '1':
-                admin.manajemen_user()
+                admin.manajemen_user(current_user['id'])
             elif pilihan == '2':
-                admin.manajemen_buku()
+                admin.manajemen_buku(current_user['id'])
             elif pilihan == '3':
                 admin.manajemen_kategori()
             elif pilihan == '4':
+                current_user['username'] = auth.lihat_profil(current_user['id'])
+            elif pilihan == '5':
                 current_user = None
                 print("\nBerhasil logout!")
                 break
