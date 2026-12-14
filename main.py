@@ -74,26 +74,20 @@ def menu_setelah_login():
         # 2. MENU KHUSUS PENULIS
         elif current_user['role'] == 'Penulis':
             print("1. Tambah Buku Baru")
-            print("2. Lihat Buku Saya")
-            print("3. Edit Data Buku")
-            print("4. Hapus Buku")
-            print("5. Lihat Profil Saya")
-            print("6. Logout")
+            print("2. Lihat & Kelola Buku Saya")
+            print("3. Lihat Profil Saya")
+            print("4. Logout")
             print("=================================")
             
-            pilihan = input("Pilih menu (1-6): ").strip()
+            pilihan = input("Pilih menu (1-4): ").strip()
             
             if pilihan == '1':
                 penulis.tambah_buku(current_user['id'])
             elif pilihan == '2':
                 penulis.lihat_buku_saya(current_user['id'])
             elif pilihan == '3':
-                penulis.edit_buku(current_user['id'])
-            elif pilihan == '4':
-                penulis.hapus_buku(current_user['id'])
-            elif pilihan == '5':
                 current_user['username'] = auth.lihat_profil(current_user['id'])
-            elif pilihan == '6':
+            elif pilihan == '4':
                 current_user = None
                 print("\nBerhasil logout!")
                 break
