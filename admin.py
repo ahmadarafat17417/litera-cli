@@ -244,51 +244,78 @@ def _tambah_buku(id_admin_aktif):
     print("\n--- TAMBAH BUKU BARU ---")
     conn = get_connection()
     try:
-        kategori = _tampilkan_kategori_singkat(conn)
+        # Pastikan kategori sudah tersedia sebelum mulai input
+        kategori = conn.execute(
+            "SELECT id, nama_kategori FROM categories ORDER BY id"
+        ).fetchall()
         if not kategori:
-            print("\nBelum ada kategori. Tambah kategori dulu.")
+            print("\nError: Belum ada kategori. Tambah kategori dulu.")
             return
 
-        judul = input("\nJudul: ").strip()
+        # 1. Input Judul Buku
+        judul = input("Judul buku: ").strip()
         if not judul:
             print("\nError: Judul tidak boleh kosong!")
             return
 
-        id_kategori = _input_id("ID Kategori: ")
+        # 2. Input Username Penulis
+        if id_admin_aktif is not None:
+            admin = conn.execute(
+                "SELECT id, username FROM users WHERE id = ?",
+                (id_admin_aktif,)
+            ).fetchone()
+        else:
+            admin = conn.execute(
+                "SELECT id, username FROM users WHERE role = 'Admin' ORDER BY id"
+            ).fetchone()
+
+        if admin:
+            username_input = input(
+                f"Username penulis (Enter = {admin['username']}): "
+            ).strip()
+        else:
+            username_input = input("Username penulis: ").strip()
+
+        if not username_input and admin:
+            id_penulis = admin["id"]
+            username_penulis = admin["username"]
+        elif username_input:
+            penulis = conn.execute(
+                "SELECT id, username FROM users WHERE LOWER(username) = LOWER(?)",
+                (username_input,)
+            ).fetchone()
+            if penulis is None:
+                print(f"\nError: Penulis dengan username '{username_input}' tidak ditemukan.")
+                return
+            id_penulis = penulis["id"]
+            username_penulis = penulis["username"]
+        else:
+            print("\nError: Username penulis tidak boleh kosong!")
+            return
+
+        # Cek duplikat judul pada penulis yang sama (identik seperti penulis.py)
+        duplikat = conn.execute(
+            "SELECT 1 FROM books WHERE id_penulis = ? AND LOWER(judul) = LOWER(?)",
+            (id_penulis, judul)
+        ).fetchone()
+        if duplikat:
+            print(f"\nError: Penulis '{username_penulis}' sudah memiliki buku berjudul '{judul}'.")
+            return
+
+        # 3. Pilih ID Kategori
+        print("\nDaftar Kategori:")
+        for k in kategori:
+            print(f"  {k['id']}. {k['nama_kategori']}")
+
+        id_kategori = _input_id("Pilih ID kategori: ")
         if id_kategori is None:
             return
         if not _kategori_ada(conn, id_kategori):
-            print("\nKategori tidak ditemukan.")
+            print("\nError: ID kategori tidak valid.")
             return
 
-        sinopsis = input("Sinopsis: ").strip() or None
-
-        # id_penulis: input manual, atau Enter = pakai ID Admin
-        if id_admin_aktif is None:
-            admin = conn.execute(
-                "SELECT id FROM users WHERE role = 'Admin' ORDER BY id"
-            ).fetchone()
-            id_default = admin["id"] if admin else None
-        else:
-            id_default = id_admin_aktif
-
-        teks = input(
-            f"ID Penulis (Enter untuk pakai ID Admin = {id_default}): "
-        ).strip()
-        if not teks:
-            id_penulis = id_default
-        elif teks.isdigit():
-            id_penulis = int(teks)
-        else:
-            print("\nID penulis harus berupa angka.")
-            return
-
-        penulis = conn.execute(
-            "SELECT id FROM users WHERE id = ?", (id_penulis,)
-        ).fetchone()
-        if penulis is None:
-            print("\nPenulis dengan ID tersebut tidak ditemukan.")
-            return
+        # 4. Input Sinopsis
+        sinopsis = input("Sinopsis: ").strip()
 
         conn.execute(
             """INSERT INTO books (judul, id_kategori, sinopsis, id_penulis)
@@ -296,7 +323,7 @@ def _tambah_buku(id_admin_aktif):
             (judul, id_kategori, sinopsis, id_penulis)
         )
         conn.commit()
-        print("\nBuku berhasil ditambahkan.")
+        print(f"\nBerhasil! Buku '{judul}' (penulis: {username_penulis}) telah ditambahkan.")
     finally:
         conn.close()
 

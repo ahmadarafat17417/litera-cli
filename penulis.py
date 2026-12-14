@@ -219,9 +219,12 @@ def hapus_buku(user_id):
             print(f"PERINGATAN: {buku['jumlah_diary']} catatan diary/ulasan pembaca "
                   f"untuk buku ini juga akan ikut terhapus!")
 
-        konfirmasi = input("Ketik 'ya' untuk konfirmasi: ").strip().lower()
-        if konfirmasi != 'ya':
-            print("Penghapusan dibatalkan.")
+        konfirmasi = input(f"Yakin ingin menghapus buku '{buku['judul']}'? (y/n): ").strip().lower()
+        if konfirmasi != 'y':
+            if konfirmasi == 'n':
+                print("Penghapusan dibatalkan.")
+            else:
+                print("Konfirmasi tidak valid. Penghapusan dibatalkan.")
             return
 
         # diary-nya dihapus dulu, kalau nggak nanti ada data yang nyangkut ke buku yang udah ga ada
