@@ -23,7 +23,7 @@ def init_db():
         )
     ''')
 
-    # 2. Tabel Categories (Master Data Kategori/Genre oleh Admin)
+    # 2. Tabel Categories Master Data Kategori/Genre oleh Admin)
     cursor.execute('''
         CREATE TABLE IF NOT EXISTS categories (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -68,11 +68,12 @@ def init_db():
         )
 
     # Seed beberapa kategori awal agar tabel categories tidak kosong
-    kategori_awal = ['Fiksi', 'Non-Fiksi', 'Teknologi', 'Sastra', 'Misteri']
-    for kat in kategori_awal:
-        cursor.execute(
-            "INSERT OR IGNORE INTO categories (nama_kategori) VALUES (?)",
-            (kat,)
+    cursor.execute("SELECT COUNT(*) FROM categories")
+    if cursor.fetchone()[0] == 0:
+        kategori_awal = ['Fiksi', 'Non-Fiksi', 'Teknologi', 'Sastra', 'Misteri']
+        cursor.executemany(
+            "INSERT INTO categories (nama_kategori) VALUES (?)",
+            [(kat,) for kat in kategori_awal]
         )
         
     seed_dummy(cursor)

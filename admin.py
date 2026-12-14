@@ -258,42 +258,29 @@ def _tambah_buku(id_admin_aktif):
             print("\nError: Judul tidak boleh kosong!")
             return
 
-        # 2. Input Username Penulis
-        if id_admin_aktif is not None:
-            admin = conn.execute(
-                "SELECT id, username FROM users WHERE id = ?",
-                (id_admin_aktif,)
-            ).fetchone()
-        else:
-            admin = conn.execute(
-                "SELECT id, username FROM users WHERE role = 'Admin' ORDER BY id"
-            ).fetchone()
-
-        if admin:
-            username_input = input(
-                f"Username penulis (Enter = {admin['username']}): "
-            ).strip()
-        else:
-            username_input = input("Username penulis: ").strip()
-
-        if not username_input and admin:
-            id_penulis = admin["id"]
-            username_penulis = admin["username"]
-        elif username_input:
-            penulis = conn.execute(
-                "SELECT id, username FROM users WHERE LOWER(username) = LOWER(?)",
-                (username_input,)
-            ).fetchone()
-            if penulis is None:
-                print(f"\nError: Penulis dengan username '{username_input}' tidak ditemukan.")
-                return
-            id_penulis = penulis["id"]
-            username_penulis = penulis["username"]
-        else:
+        # 2. Input Username Penulis (Wajib role 'Penulis')
+        username_input = input("Username penulis: ").strip()
+        if not username_input:
             print("\nError: Username penulis tidak boleh kosong!")
             return
 
-        # Cek duplikat judul pada penulis yang sama (identik seperti penulis.py)
+        penulis = conn.execute(
+            "SELECT id, username, role FROM users WHERE LOWER(username) = LOWER(?)",
+            (username_input,)
+        ).fetchone()
+
+        if penulis is None:
+            print(f"\nError: User dengan username '{username_input}' tidak ditemukan.")
+            return
+
+        if penulis["role"] != "Penulis":
+            print(f"\nError: '{penulis['username']}' memiliki role {penulis['role']}. Buku hanya dapat dimiliki oleh user dengan role Penulis.")
+            return
+
+        id_penulis = penulis["id"]
+        username_penulis = penulis["username"]
+
+        # Cek duplikat judul pada penulis yang sama
         duplikat = conn.execute(
             "SELECT 1 FROM books WHERE id_penulis = ? AND LOWER(judul) = LOWER(?)",
             (id_penulis, judul)
