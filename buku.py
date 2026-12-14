@@ -11,10 +11,11 @@ def _tampilkan_daftar_buku(buku):
         return
 
     for item in buku:
-        print("{:<5} {:<30} {:<20} {}".format(
-            item["id"], item["judul"], item["nama_kategori"],
-            item["nama_penulis"]
-        ))
+      judul = item["judul"][:27] + "..." if len(item["judul"]) > 30 else item["judul"]
+      print("{:<5} {:<30} {:<20} {}".format(
+          item["id"], judul, item["nama_kategori"],
+          item["nama_penulis"]
+      ))
 
 
 def _ambil_buku(kata_kunci=None):
@@ -40,19 +41,24 @@ def _ambil_buku(kata_kunci=None):
 
 def discover_buku(user_id):
     """Menampilkan katalog buku dan menyediakan pencarian serta detail."""
+    kata_kunci_aktif = None
+
     while True:
-        _tampilkan_daftar_buku(_ambil_buku())
+        if kata_kunci_aktif:
+            print(f"\n[Filter Pencarian: '{kata_kunci_aktif}']")
+        _tampilkan_daftar_buku(_ambil_buku(kata_kunci_aktif))
+
         print("\n--- MENU KATALOG ---")
-        print("1. Cari Buku")
+        print("1. Cari Buku (Kosongkan untuk tampilkan semua)")
         print("2. Lihat Detail Buku")
         print("3. Kembali ke Menu Utama")
         pilihan = input("Pilih menu (1-3): ").strip()
 
         if pilihan == "1":
             kata_kunci = input(
-                "Masukkan kata kunci judul atau kategori: "
+                "Masukkan kata kunci judul atau kategori (Enter = reset): "
             ).strip()
-            _tampilkan_daftar_buku(_ambil_buku(kata_kunci))
+            kata_kunci_aktif = kata_kunci if kata_kunci else None
         elif pilihan == "2":
             id_buku = input("Masukkan ID buku: ").strip()
             if not id_buku.isdigit():

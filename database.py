@@ -16,7 +16,7 @@ def init_db():
     cursor.execute('''
         CREATE TABLE IF NOT EXISTS users (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
-            username TEXT UNIQUE NOT NULL,
+            username TEXT UNIQUE COLLATE NOCASE NOT NULL,
             password TEXT NOT NULL,
             role TEXT NOT NULL,  -- 'Pembaca', 'Penulis', atau 'Admin'
             bio TEXT             -- Tambahan kolom bio (opsional)
@@ -27,7 +27,7 @@ def init_db():
     cursor.execute('''
         CREATE TABLE IF NOT EXISTS categories (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
-            nama_kategori TEXT UNIQUE NOT NULL
+            nama_kategori TEXT UNIQUE COLLATE NOCASE NOT NULL
         )
     ''')
 

@@ -118,6 +118,15 @@ def _edit_user(id_admin_aktif):
         else:
             role_baru = _input_role(user["role"])
 
+        if user["role"] == "Penulis" and role_baru != "Penulis":
+            jumlah_buku = conn.execute(
+                "SELECT COUNT(*) FROM books WHERE id_penulis = ?", (id_user,)
+            ).fetchone()[0]
+            if jumlah_buku > 0:
+                print(f"\nError: User '{user['username']}' masih memiliki "
+                      f"{jumlah_buku} buku. Hapus bukunya dulu sebelum mengubah role.")
+                return
+
         try:
             conn.execute(
                 "UPDATE users SET username = ?, role = ? WHERE id = ?",
@@ -219,9 +228,10 @@ def _tampilkan_buku():
     if not buku:
         print("Belum ada buku.")
     for b in buku:
-        print("{:<5} {:<30} {:<20} {}".format(
-            b["id"], b["judul"], b["nama_kategori"], b["nama_penulis"]
-        ))
+      judul = b["judul"][:27] + "..." if len(b["judul"]) > 30 else b["judul"]
+      print("{:<5} {:<30} {:<20} {}".format(
+          b["id"], judul, b["nama_kategori"], b["nama_penulis"]
+      ))
 
 
 def _tampilkan_kategori_singkat(conn):
@@ -336,6 +346,14 @@ def _edit_buku():
         judul_baru = input(f"Judul baru [{buku['judul']}]: ").strip()
         if not judul_baru:
             judul_baru = buku["judul"]
+            
+        duplikat = conn.execute(
+            "SELECT 1 FROM books WHERE id_penulis = ? AND LOWER(judul) = LOWER(?) AND id != ?",
+            (buku["id_penulis"], judul_baru, id_buku)
+        ).fetchone()
+        if duplikat:
+            print(f"\nError: Penulis buku ini sudah memiliki buku lain berjudul '{judul_baru}'.")
+            return
 
         teks = input(f"ID kategori baru [{buku['id_kategori']}]: ").strip()
         if not teks:

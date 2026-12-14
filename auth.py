@@ -19,7 +19,7 @@ def register():
 
     conn = get_connection()
     cursor = conn.cursor()
-    cursor.execute("SELECT id FROM users WHERE username = ?", (username,))
+    cursor.execute("SELECT id FROM users WHERE LOWER(username) = LOWER(?)", (username,))
     if cursor.fetchone():
         print(f"\nError: Username '{username}' sudah digunakan! Silakan pilih username lain.")
         conn.close()

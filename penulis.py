@@ -129,7 +129,8 @@ def _edit_buku_by_id(conn, cursor, user_id, buku):
         return
 
     sinopsis_lama = buku['sinopsis'] or ''
-    sinopsis_baru = input(f"Sinopsis baru [{sinopsis_lama[:40]}...]: ").strip()
+    preview_sinopsis = f"{sinopsis_lama[:40]}..." if sinopsis_lama else "-"
+    sinopsis_baru = input(f"Sinopsis baru [{preview_sinopsis}]: ").strip()
     if not sinopsis_baru:
         sinopsis_baru = sinopsis_lama
 
